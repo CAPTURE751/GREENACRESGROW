@@ -34,14 +34,14 @@ describe("budget vs actual crop expense matching", () => {
     expect(report.totalActual).toBe(1700);
   });
 
-  test("adherence score accounts for over-budget and under-budget line differences", () => {
+  test("adherence score counts over-budget, under-budget, and unspent line differences", () => {
     const report = buildBudgetVsActual(budget, [
       { item_name: "Fungicides", category: "Crop Protection", total_cost: 1200, linked_module: "crop", linked_record_id: "crop-1" },
       { item_name: "Pesticides", category: "Crop Protection", total_cost: 500, linked_module: "crop", linked_record_id: "crop-1" },
     ], [], { recordId: "crop-1" });
 
-    expect(report.adherencePct).toBe(72);
-    expect(report.adherenceComment).toContain("Budget adherence is 72.0%");
+    expect(report.adherencePct).toBe(52);
+    expect(report.adherenceComment).toContain("Budget adherence is 52.0%");
     expect(report.adherenceComment).toContain("Largest increase: Fungicides by KSh 200");
     expect(report.adherenceComment).toContain("Largest decrease: Pesticides by KSh 500");
   });
