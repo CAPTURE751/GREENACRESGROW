@@ -15,6 +15,13 @@
       "when": 1795898789560,
       "tag": "0001_restrict_farm_membership_self_join",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796254706635,
+      "tag": "0002_restrict_farm_access_checks",
+      "breakpoints": true
     }
   ]
 }

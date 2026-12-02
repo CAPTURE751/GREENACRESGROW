@@ -143,17 +143,22 @@ Deno.serve(async (req: Request) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("Missing LOVABLE_API_KEY");
 
-    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-    const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+    const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+      console.error("FarmCopilot authentication configuration is unavailable");
+      return new Response("An internal error occurred.", { status: 500, headers: corsHeaders });
+    }
     const auth = req.headers.get("Authorization") || "";
     const token = auth.replace("Bearer ", "");
+    if (!token) return new Response("Unauthorized", { status: 401, headers: corsHeaders });
 
-    const authed = createClient(SUPABASE_URL, SERVICE_KEY, {
+    const authed = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       global: { headers: { Authorization: `Bearer ${token}` } },
     });
-    const { data: userRes } = await authed.auth.getUser(token);
+    const { data: userRes, error: userError } = await authed.auth.getUser(token);
     const user = userRes?.user;
-    if (!user) return new Response("Unauthorized", { status: 401, headers: corsHeaders });
+    if (userError || !user) return new Response("Unauthorized", { status: 401, headers: corsHeaders });
 
     const body: unknown = await req.json();
     if (typeof body !== "object" || body === null || Array.isArray(body)) {
@@ -167,12 +172,11 @@ Deno.serve(async (req: Request) => {
       return new Response("farmId required", { status: 400, headers: corsHeaders });
     }
 
-    const admin = createClient(SUPABASE_URL, SERVICE_KEY);
-    const { data: member } = await admin
+    const { data: member } = await authed
       .from("farm_members").select("id").eq("farm_id", farmId).eq("user_id", user.id).maybeSingle();
     if (!member) return new Response("Forbidden", { status: 403, headers: corsHeaders });
 
-    const ctx = await buildContext(admin, farmId);
+    const ctx = await buildContext(authed, farmId);
 
     const upstream = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",

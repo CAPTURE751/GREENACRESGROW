@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatKES } from "@/lib/currency";
 import { farmFileName } from "@/lib/report-export";
+import { escapeCsvCell } from "@/lib/profit-distribution-export";
 import { useFarm } from "@/contexts/FarmContext";
 import { useSales } from "@/hooks/useSales";
 import { usePurchases } from "@/hooks/usePurchases";
@@ -231,12 +232,14 @@ export default function Reports() {
     const farmName = activeFarm?.name || 'My Farm';
     const farmLocation = activeFarm?.location || '';
     const lines: string[] = [];
-    lines.push(farmName);
-    lines.push(farmLocation);
-    lines.push(farmLocation);
+    const csvRow = (cells: unknown[], userTextIndexes: number[] = []) =>
+      cells.map((cell, index) => escapeCsvCell(cell, userTextIndexes.includes(index))).join(',');
+    lines.push(csvRow([farmName], [0]));
+    lines.push(csvRow([farmLocation], [0]));
+    lines.push(csvRow([farmLocation], [0]));
     lines.push('');
     lines.push('FARM OVERVIEW REPORT');
-    lines.push(`Generated,${new Date().toLocaleString()}`);
+    lines.push(csvRow(['Generated', new Date().toLocaleString()], [1]));
     lines.push('');
     lines.push('SUMMARY');
     lines.push(`Total Revenue,${totalRevenue}`);
@@ -253,21 +256,21 @@ export default function Reports() {
     if (monthlyData.length > 0) {
       lines.push('MONTHLY TRENDS');
       lines.push('Month,Revenue,Expenses,Profit');
-      monthlyData.forEach(m => lines.push(`${m.month},${m.revenue},${m.expenses},${m.profit}`));
+      monthlyData.forEach(m => lines.push(csvRow([m.month, m.revenue, m.expenses, m.profit], [0])));
       lines.push('');
     }
 
     if (expenseByCategory.length > 0) {
       lines.push('EXPENSES BY CATEGORY');
       lines.push('Category,Amount');
-      expenseByCategory.forEach(c => lines.push(`${c.category},${c.amount}`));
+      expenseByCategory.forEach(c => lines.push(csvRow([c.category, c.amount], [0])));
       lines.push('');
     }
 
     if (revenueByType.length > 0) {
       lines.push('REVENUE BY PRODUCT TYPE');
       lines.push('Type,Amount');
-      revenueByType.forEach(r => lines.push(`${r.type},${r.amount}`));
+      revenueByType.forEach(r => lines.push(csvRow([r.type, r.amount], [0])));
     }
 
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });

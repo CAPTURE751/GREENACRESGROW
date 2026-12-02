@@ -31,7 +31,7 @@ export function buildInventoryBulkChange(value: unknown): InventoryBulkChange | 
 }
 
 export interface CopilotMessage {
-  role: "user" | "assistant";
+  role: "user";
   content: string;
 }
 
@@ -42,11 +42,11 @@ export function normalizeCopilotMessages(value: unknown): CopilotMessage[] | nul
   for (const entry of value) {
     if (typeof entry !== "object" || entry === null || Array.isArray(entry)) return null;
     const message = entry as Record<string, unknown>;
-    if ((message.role !== "user" && message.role !== "assistant") || typeof message.content !== "string") {
-      return null;
-    }
-    normalized.push({ role: message.role, content: message.content });
+    if (typeof message.content !== "string") return null;
+    if (message.role === "assistant") continue;
+    if (message.role !== "user") return null;
+    normalized.push({ role: "user", content: message.content });
   }
 
-  return normalized;
+  return normalized.length > 0 ? normalized : null;
 }
