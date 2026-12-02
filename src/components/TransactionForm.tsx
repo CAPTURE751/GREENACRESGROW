@@ -12,6 +12,8 @@ import { useCrops } from "@/hooks/useCrops";
 import { isActiveCropForTransaction } from "@/lib/crop-lifecycle";
 import { useLivestock } from "@/hooks/useLivestock";
 import { useVentureBudgets } from "@/hooks/useVentureBudgets";
+import { useAuth } from "@/contexts/AuthContext";
+import { canManagePaymentStatus } from "@/lib/payment-status-access";
 import { ensureCategories } from "@/lib/budget-categories";
 import { activitiesForExpenseCategory, CROP_EXPENSE_CATEGORIES, OTHER_EXPENSE_CATEGORIES } from "@/lib/crop-expense-taxonomy";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -24,6 +26,8 @@ interface TransactionFormProps {
 }
 
 export function TransactionForm({ onClose, editMode, editType, editData }: TransactionFormProps) {
+  const { profile } = useAuth();
+  const canEditPaymentStatus = canManagePaymentStatus(profile?.role);
   const [transactionType, setTransactionType] = useState<'income' | 'expense' | 'capital_injection'>(editType || 'income');
   const [linkedModule, setLinkedModule] = useState<'none' | 'crop' | 'livestock' | 'budget'>(editData?.linked_module || 'none');
   const [linkedRecordId, setLinkedRecordId] = useState<string>(editData?.linked_record_id || '');
@@ -43,7 +47,7 @@ export function TransactionForm({ onClose, editMode, editType, editData }: Trans
     quantity: editData?.quantity?.toString() || '',
     unit: editData?.unit || '',
     unit_price: editData?.unit_price?.toString() || '',
-    payment_status: editData?.payment_status || (editMode ? 'pending' : 'paid'),
+    payment_status: editData?.payment_status ?? (editMode || !canEditPaymentStatus ? 'pending' : 'paid'),
     // Purchase fields
     item_name: editData?.item_name || '',
     category: editData?.category || '',
@@ -97,7 +101,7 @@ export function TransactionForm({ onClose, editMode, editType, editData }: Trans
             unit: formData.unit,
             unit_price: Number(formData.unit_price),
             sale_date: formData.date,
-            payment_status: formData.payment_status,
+            ...(canEditPaymentStatus ? { payment_status: formData.payment_status } : {}),
             notes: formData.notes,
           },
         });
@@ -114,7 +118,7 @@ export function TransactionForm({ onClose, editMode, editType, editData }: Trans
             unit_cost: Number(formData.unit_price),
             purchase_date: formData.date,
             received_date: formData.received_date || undefined,
-            payment_status: formData.payment_status,
+            ...(canEditPaymentStatus ? { payment_status: formData.payment_status } : {}),
             notes: formData.notes,
           },
         });
@@ -501,7 +505,7 @@ export function TransactionForm({ onClose, editMode, editType, editData }: Trans
             )}
             <div className="space-y-2">
               <Label htmlFor="payment_status">Payment Status</Label>
-              <Select value={formData.payment_status} onValueChange={(value) => handleInputChange('payment_status', value)}>
+              <Select value={formData.payment_status} onValueChange={(value) => handleInputChange('payment_status', value)} disabled={!canEditPaymentStatus}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="pending">Pending</SelectItem>
@@ -509,6 +513,7 @@ export function TransactionForm({ onClose, editMode, editType, editData }: Trans
                   <SelectItem value="partial">Partial</SelectItem>
                 </SelectContent>
               </Select>
+              {!canEditPaymentStatus && <p className="text-xs text-muted-foreground">Only Admin/Staff can change this status.</p>}
             </div>
           </>
         )}

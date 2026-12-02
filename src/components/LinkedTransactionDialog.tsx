@@ -11,6 +11,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useLinkedTransactions } from "@/hooks/useLinkedTransactions";
 import { useSales } from "@/hooks/useSales";
 import { usePurchases } from "@/hooks/usePurchases";
+import { useAuth } from "@/contexts/AuthContext";
+import { canManagePaymentStatus } from "@/lib/payment-status-access";
 import { useVentureBudgets } from "@/hooks/useVentureBudgets";
 import { ensureCategories } from "@/lib/budget-categories";
 import { activitiesForExpenseCategory, CROP_EXPENSE_CATEGORIES, OTHER_EXPENSE_CATEGORIES } from "@/lib/crop-expense-taxonomy";
@@ -33,6 +35,8 @@ interface LinkedTransactionDialogProps {
 export function LinkedTransactionDialog({
   open, onOpenChange, module, recordId, recordName,
 }: LinkedTransactionDialogProps) {
+  const { profile } = useAuth();
+  const canEditPaymentStatus = canManagePaymentStatus(profile?.role);
   const { transactions, totalIncome, totalExpenses, netProfitLoss, isLoading, sales, purchases } = useLinkedTransactions(module, recordId);
   const { createSale } = useSales();
   const { createPurchase } = usePurchases();
@@ -54,7 +58,7 @@ export function LinkedTransactionDialog({
     quantity: '',
     unit: '',
     unit_price: '',
-    payment_status: 'paid',
+    payment_status: canEditPaymentStatus ? 'paid' : 'pending',
     item_name: '',
     category: '',
     supplier: '',
@@ -116,7 +120,7 @@ export function LinkedTransactionDialog({
     setFormData({
       date: new Date().toISOString().split('T')[0],
       notes: '', product_name: recordName, buyer: '', buyer_contact: '',
-      quantity: '', unit: '', unit_price: '', payment_status: 'paid',
+      quantity: '', unit: '', unit_price: '', payment_status: canEditPaymentStatus ? 'paid' : 'pending',
       item_name: '', category: '', supplier: '', supplier_contact: '',
     });
     setBudgetId('');

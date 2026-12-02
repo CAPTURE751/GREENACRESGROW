@@ -3,8 +3,8 @@
 ## Security fixes (selected findings only)
 - [x] Restrict role and membership checks, former-member crop access, cross-farm stock movements, spreadsheet formulas, and AI report data exposure.
 - [x] Limit image-file listings to farm members or uploaders while preserving public image links.
-- [ ] Payment status access — awaiting confirmation on Admin/Staff-only updates.
-- [ ] Programme template visibility — awaiting choice between creator-only and team-shared access.
+- [x] Restrict sales and purchase payment-status changes to Admin/Staff without modifying existing records.
+- [x] Limit programme-template and stage reads to each template's creator.
 
 ## Done
 - PDF reporting engine: pdf-charts.ts + module-reports.ts (crops, livestock, finance, budgets) with branded header/footer, KPI tiles, native jsPDF charts
