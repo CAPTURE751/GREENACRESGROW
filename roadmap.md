@@ -2,6 +2,7 @@
 
 ## Security fixes (selected findings only)
 - [x] Restrict role and membership checks, former-member crop access, cross-farm stock movements, spreadsheet formulas, and AI report data exposure.
+- [x] Limit image-file listings to farm members or uploaders while preserving public image links.
 - [ ] Payment status access — awaiting confirmation on Admin/Staff-only updates.
 - [ ] Programme template visibility — awaiting choice between creator-only and team-shared access.
 
