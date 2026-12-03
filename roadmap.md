@@ -13,9 +13,8 @@
 - Signature (name/role/date/time EAT) on all branded PDFs
 
 ## In progress
-- Budget Simulator ↔ Actual Crop Reports: preserve crop links while allowing expense entries to select a saved budget category + line item; compare each line with actual crop spending and show increase/decrease plus a budget-adherence comment
-  - TransactionForm and crop expense dialog: category/activity presets plus optional budget → category → item selectors
-  - Budget vs Actual report and PDF: exact line-item matching, explicit variance labels, and adherence commentary
+- Crop expenses ↔ saved budgets: preserve crop links and persist the selected budget, category, and line item so Budget vs Actual and its PDF use the correct actual amounts.
+- Crop yield tracking: enter target yield, compare it with recorded harvests, forecast final yield from lifecycle progress, and include the comparison in crop reports.
 - Crops and Finance: add confirmed crop deletion, restore archived crops to a date-appropriate status, and exclude harvested/archived crops from new transaction choices while retaining historical labels
 
 ## Open / later
