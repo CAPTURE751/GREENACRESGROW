@@ -1341,6 +1341,10 @@ export type Database = {
       }
       purchases: {
         Row: {
+          budget_category: string | null
+          budget_id: string | null
+          budget_item_id: string | null
+          budget_item_name: string | null
           category: string | null
           created_at: string
           created_by: string
@@ -1363,6 +1367,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          budget_category?: string | null
+          budget_id?: string | null
+          budget_item_id?: string | null
+          budget_item_name?: string | null
           category?: string | null
           created_at?: string
           created_by: string
@@ -1384,6 +1392,10 @@ export type Database = {
           unit_cost?: number | null
         }
         Update: {
+          budget_category?: string | null
+          budget_id?: string | null
+          budget_item_id?: string | null
+          budget_item_name?: string | null
           category?: string | null
           created_at?: string
           created_by?: string
