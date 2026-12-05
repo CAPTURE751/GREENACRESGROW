@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { useAuth } from '@/contexts/AuthContext';
+import { useFarm } from '@/contexts/FarmContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, ShieldCheck, Lock, UserPlus, Trash2 } from 'lucide-react';
@@ -19,6 +20,7 @@ type Profile = Database['public']['Tables']['profiles']['Row'];
 
 export function UserSettings() {
   const { user, hasRole } = useAuth();
+  const { activeFarm } = useFarm();
   const { toast } = useToast();
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -83,17 +85,21 @@ export function UserSettings() {
       toast({ variant: 'destructive', title: 'Weak password', description: 'Password must be at least 6 characters.' });
       return;
     }
+    if (!activeFarm) {
+      toast({ variant: 'destructive', title: 'No farm selected', description: 'Select a farm before adding a user.' });
+      return;
+    }
 
     setAdding(true);
     try {
       const { data, error } = await supabase.functions.invoke('manage-users', {
-        body: { action: 'create', email: newEmail, password: newPassword, name: newName, phone: newPhone, location: newLocation, role: newRole },
+        body: { action: 'create', email: newEmail, password: newPassword, name: newName, phone: newPhone, location: newLocation, role: newRole, farm_id: activeFarm.id },
       });
 
       if (error || data?.error) {
         toast({ variant: 'destructive', title: 'Error', description: data?.error || error?.message || 'Failed to create user.' });
       } else {
-        toast({ title: 'User Created', description: `${newName} has been added as ${newRole}.` });
+        toast({ title: 'User Created', description: `${newName} has been added to ${activeFarm.name} as ${newRole}.` });
         setNewName('');
         setNewPhone('');
         setNewEmail('');

@@ -13,6 +13,7 @@
 - Signature (name/role/date/time EAT) on all branded PDFs
 
 ## In progress
+- Fix farm user enrollment: adding a user from the active farm grants access to that farm, and the invited user does not retain an empty auto-created farm.
 - Crop expenses ↔ saved budgets: preserve crop links and persist the selected budget, category, and line item so Budget vs Actual and its PDF use the correct actual amounts.
 - Crop yield tracking: enter target yield, compare it with recorded harvests, forecast final yield from lifecycle progress, and include the comparison in crop reports.
 - Crops and Finance: add confirmed crop deletion, restore archived crops to a date-appropriate status, and exclude harvested/archived crops from new transaction choices while retaining historical labels
