@@ -6,3 +6,4 @@ Security-definer membership and role helpers disclose only caller-authorized inf
 Inventory movement triggers verify farm access to the referenced item before changing stock, preventing cross-farm mutations.
 Sales and purchase payment statuses are guarded by a database trigger so client requests cannot assert settlement.
 Crop programme template reads are creator-scoped by database policies to prevent cross-user exposure.
+Farm user creation stays in the `manage-users` Edge Function, which validates farm-owner authority and enrolls each account before reporting success, so browser requests cannot assign users to arbitrary farms.
